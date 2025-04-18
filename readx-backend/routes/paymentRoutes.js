@@ -1,38 +1,51 @@
 const express = require("express");
 const router = express.Router();
-const stripe = require("stripe")("sk_test_XXXXXXXXXXXXXXXXXXXXXXXX"); // Replace with your real key
+const Payment = require("../models/Payment"); // Mongoose model
 
-router.post("/create-checkout-session", async (req, res) => {
-  const { title, price, rentalDuration } = req.body;
+// 📥 Submit payment for manual PhonePe verification
+router.post("/submit-payment", async (req, res) => {
+  const { name, transactionId, bookTitle } = req.body;
+
+  if (!name || !transactionId || !bookTitle) {
+    return res.status(400).json({ error: "All fields are required" });
+  }
 
   try {
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
-      mode: "payment",
-      line_items: [
-        {
-          price_data: {
-            currency: "inr",
-            product_data: {
-              name: `${title} - ${rentalDuration.replace("_", " ")}`,
-            },
-            unit_amount: Math.round(price * 100),
-          },
-          quantity: 1,
-        },
-      ],
-      success_url: "http://localhost:3000/payment-success",
-      cancel_url: "http://localhost:3000/payment-cancel",
+    const newPayment = new Payment({
+      name,
+      transactionId,
+      bookTitle,
+      verified: false, // Admin will update this manually
     });
 
-    res.json({ id: session.id });
+    await newPayment.save();
+    res.status(200).json({ message: "Payment submitted successfully" });
   } catch (error) {
-    console.error("Error creating checkout session:", error);
-    res.status(500).json({ error: "Failed to create checkout session" });
+    console.error("❌ Payment submission failed:", error);
+    res.status(500).json({ error: "Failed to submit payment" });
+  }
+});
+
+// ✅ Check if payment is verified (used to unlock download)
+router.get("/verify-payment", async (req, res) => {
+  const { transactionId, bookTitle } = req.query;
+
+  if (!transactionId || !bookTitle) {
+    return res.status(400).json({ error: "Missing transactionId or bookTitle" });
+  }
+
+  try {
+    const payment = await Payment.findOne({ transactionId, bookTitle });
+    res.json({ verified: payment?.verified || false });
+  } catch (error) {
+    console.error("❌ Verification check failed:", error);
+    res.status(500).json({ error: "Verification failed" });
   }
 });
 
 module.exports = router;
+
+
 
 
 
