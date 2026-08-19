@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Payment = require("../models/Payment"); // Mongoose model
+const { verifyToken, requireAdmin } = require("../middleware/auth"); // ✅ NEW
 
 // 📥 Submit payment for manual PhonePe verification
 router.post("/submit-payment", async (req, res) => {
@@ -26,7 +27,7 @@ router.post("/submit-payment", async (req, res) => {
   }
 });
 
-// ✅ Check if payment is verified (used to unlock download)
+// ✅ Check if payment is verified (used to unlock download) — public, any logged-in user can check their own
 router.get("/verify-payment", async (req, res) => {
   const { transactionId, bookTitle } = req.query;
 
@@ -43,9 +44,35 @@ router.get("/verify-payment", async (req, res) => {
   }
 });
 
+// 🔒 GET all payments — ADMIN ONLY now
+router.get("/all", verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const payments = await Payment.find().sort({ _id: -1 });
+    res.json(payments);
+  } catch (error) {
+    console.error("❌ Failed to fetch payments:", error);
+    res.status(500).json({ error: "Failed to fetch payments" });
+  }
+});
+
+// 🔒 PATCH — ADMIN ONLY now
+router.patch("/verify/:id", verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const payment = await Payment.findByIdAndUpdate(
+      req.params.id,
+      { verified: true },
+      { new: true }
+    );
+
+    if (!payment) {
+      return res.status(404).json({ error: "Payment not found" });
+    }
+
+    res.json({ message: "Payment marked as verified", payment });
+  } catch (error) {
+    console.error("❌ Failed to verify payment:", error);
+    res.status(500).json({ error: "Failed to verify payment" });
+  }
+});
+
 module.exports = router;
-
-
-
-
-

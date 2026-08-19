@@ -1,25 +1,53 @@
 import React, { useState } from "react";
-import { Container, Card, Form, Button } from "react-bootstrap";
+import { Container, Card, Form, Button, Alert } from "react-bootstrap";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useUser } from "./UserContext";
 
-const AuthPage = ({ setIsLoggedIn }) => {
+const AuthPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logIn } = useUser();
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState(""); // ✅ NEW: real error display instead of silent failure
+  const [loading, setLoading] = useState(false); // ✅ NEW
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    if (email && password && (isSignUp ? name : true)) {
-      setIsLoggedIn(true);
-      localStorage.setItem("isLoggedIn", "true");
+    // ✅ CHANGED: real API call instead of just trusting non-empty fields
+    const endpoint = isSignUp ? "signup" : "login";
+    const body = isSignUp ? { name, email, password } : { email, password };
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/auth/${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Something went wrong. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      logIn(data); // ✅ stores real token + user (including role) in UserContext
 
       const redirectPath = location.state?.from?.pathname || "/profile";
       navigate(redirectPath, { replace: true });
+    } catch (err) {
+      console.error("Auth error:", err);
+      setError("Could not reach the server. Is the backend running?");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -29,6 +57,8 @@ const AuthPage = ({ setIsLoggedIn }) => {
         <h3 className="text-center text-primary mb-3">
           {isSignUp ? "Create an Account" : "Login to ReadX"}
         </h3>
+
+        {error && <Alert variant="danger" className="py-2">{error}</Alert>} {/* ✅ NEW */}
 
         <Form onSubmit={handleSubmit}>
           {isSignUp && (
@@ -66,8 +96,8 @@ const AuthPage = ({ setIsLoggedIn }) => {
             />
           </Form.Group>
 
-          <Button type="submit" variant="primary" className="w-100">
-            {isSignUp ? "Sign Up" : "Login"}
+          <Button type="submit" variant="primary" className="w-100" disabled={loading}>
+            {loading ? "Please wait..." : isSignUp ? "Sign Up" : "Login"}
           </Button>
         </Form>
 
@@ -77,7 +107,7 @@ const AuthPage = ({ setIsLoggedIn }) => {
             <Button
               variant="link"
               className="p-0 ms-1"
-              onClick={() => setIsSignUp(!isSignUp)}
+              onClick={() => { setIsSignUp(!isSignUp); setError(""); }}
             >
               {isSignUp ? "Login" : "Sign Up"}
             </Button>

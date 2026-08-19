@@ -1,6 +1,8 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -20,16 +22,25 @@ mongoose.connect("mongodb://localhost:27017/readx", {
 const audiobookRoutes = require("./routes/audiobooks");
 const ebookRoutes = require("./routes/ebooks");
 const comicRoutes = require("./routes/comics");
-const paymentRoutes = require("./routes/paymentRoutes"); // ✅ Correct one
+const paymentRoutes = require("./routes/paymentRoutes");
+const authRoutes = require("./routes/authRoutes"); // ADDED
 
 // Mount Routes
 app.use("/api/audiobooks", audiobookRoutes);
 app.use("/api/ebooks", ebookRoutes);
 app.use("/api/comics", comicRoutes);
 app.use("/api/payment", paymentRoutes);
+app.use("/api/auth", authRoutes); // ADDED
+
+// Serve static books folder
+app.use("/books", express.static(path.join(__dirname, "books")));
+
+// Root route to prevent "Cannot GET /"
+app.get("/", (req, res) => {
+  res.send("Welcome to the ReadX server!");
+});
 
 // Start Server
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT}`);
 });
-
