@@ -5,7 +5,7 @@ const ComicsPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/comics/categories')
+    axios.get(`${process.env.REACT_APP_API_URL}/api/comics/categories`)
       .then(res => setCategories(res.data))
       .catch(err => console.error(err));
   }, []);

@@ -32,7 +32,7 @@ const AdminPage = () => {
     setLoadingPayments(true);
     try {
       // ✅ CHANGED: now sends the Authorization header — required since /all is admin-protected
-      const res = await fetch("http://localhost:5000/api/payment/all", {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/payment/all`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401 || res.status === 403) {
@@ -61,7 +61,7 @@ const AdminPage = () => {
     setVerifyingId(id);
     try {
       // ✅ CHANGED: also sends the Authorization header
-      const res = await fetch(`http://localhost:5000/api/payment/verify/${id}`, {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/payment/verify/${id}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });

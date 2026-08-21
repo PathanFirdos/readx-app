@@ -7,7 +7,7 @@ const AudiobooksPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/audiobooks/categories')
+    axios.get(`${process.env.REACT_APP_API_URL}/api/audiobooks/categories`)
       .then(res => setCategories(res.data))
       .catch(err => console.error(err));
   }, []);

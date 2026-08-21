@@ -5,11 +5,10 @@ const EbooksPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/ebooks/categories')
+    axios.get(`${process.env.REACT_APP_API_URL}/api/ebooks/categories`)
       .then(res => setCategories(res.data))
       .catch(err => console.error(err));
   }, []);
-
   return (
     <div className="container mt-4">
       <h2>Ebooks</h2>
