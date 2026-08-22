@@ -19,7 +19,7 @@ const books = [
     description: "A moving story about love, heartbreak, and rediscovering oneself.",
     image: book3,
     price: 399,
-    pdfUrl: "http://localhost:5000/books/Can-We-Be-Strangers-Again.pdf",
+    pdfUrl: `${process.env.REACT_APP_API_URL}/books/Can-We-Be-Strangers-Again.pdf`,
   },
   {
     title: "The Art of Mindful Reading",
@@ -27,7 +27,7 @@ const books = [
     description: "Enhance your reading experience through mindfulness.",
     image: book2,
     price: 499,
-    pdfUrl: "http://localhost:5000/books/Exploring_the_Cosmos_and_Introductory_As.pdf",
+    pdfUrl: `${process.env.REACT_APP_API_URL}/books/Exploring_the_Cosmos_and_Introductory_As.pdf`,
   },
   {
     title: "Exploring the Cosmos",
@@ -78,7 +78,7 @@ const BookDetails = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:5000/api/payment/submit-payment", {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/payment/submit-payment`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -112,7 +112,7 @@ const BookDetails = () => {
     setCheckingStatus(true);
     try {
       const response = await fetch(
-        `http://localhost:5000/api/payment/verify-payment?transactionId=${encodeURIComponent(
+  `${process.env.REACT_APP_API_URL}/api/payment/verify-payment?transactionId=${encodeURIComponent(
           formData.transactionId
         )}&bookTitle=${encodeURIComponent(book.title)}`
       );
